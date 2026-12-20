@@ -17,7 +17,7 @@ G1 и G2 имају по 16 педова, сваки са независним A
 | SEQ / PLAY | SELECT или PRESET бира семпл; PLAY покреће/зауставља суво преслушавање. |
 | ENV | PAD MAP, MIX, VELOCITY, PERFORMANCE; SELECT мења странице, K1–K4 вредности. |
 | EDIT / FX / ARP | Уређивање семпла, ефекти, хуманизација, алтернација и банке слојева. |
-| GLO | Миксер, штимовање, send, EQ, систем, Bluetooth, макрои и USB. |
+| GLO | Миксер, штимовање, send, EQ, систем, Bluetooth и USB. |
 | REC | MIDI CC макрои (ван SAVE екрана). |
 | SAVE | USER китови, SAVE ALL / LOAD ALL. |
 | HOME / GLO + OCT− | Системски мени / заустављање свих нота. |

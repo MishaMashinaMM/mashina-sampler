@@ -17,7 +17,7 @@ G1 और G2 में 16-16 पैड हैं; हर पैड की स्
 | SEQ / PLAY | SELECT या PRESET से सैंपल चुनें; PLAY से बिना FX सुनना शुरू/बंद। |
 | ENV | PAD MAP, MIX, VELOCITY, PERFORMANCE; SELECT पेज, K1–K4 मान बदलते हैं। |
 | EDIT / FX / ARP | सैंपल एडिट, इफ़ेक्ट, ह्यूमनाइज़ेशन, वैकल्पिक हिट और लेयर बैंक। |
-| GLO | मिक्सर, ट्यूनिंग, send, EQ, सिस्टम, Bluetooth, मैक्रो और USB। |
+| GLO | मिक्सर, ट्यूनिंग, send, EQ, सिस्टम, Bluetooth और USB। |
 | REC | MIDI CC मैक्रो (SAVE के बाहर)। |
 | SAVE | USER किट और SAVE ALL / LOAD ALL। |
 | HOME / GLO + OCT− | सिस्टम मेनू / सभी नोट बंद। |

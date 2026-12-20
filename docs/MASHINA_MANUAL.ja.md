@@ -17,7 +17,7 @@ G1 と G2 は各 16 パッド、各パッドに独立した A/B レイヤーを�
 | SEQ / PLAY | SELECT または PRESET でサンプル選択、PLAY で試聴開始・停止。 |
 | ENV | PAD MAP、MIX、VELOCITY、PERFORMANCE。SELECT でページ、K1～K4 で編集。 |
 | EDIT / FX / ARP | サンプル編集、エフェクト、ヒューマナイズ、交互発音、レイヤーバンク。 |
-| GLO | ミキサー、調律、センド、EQ、システム、Bluetooth、マクロ、USB。 |
+| GLO | ミキサー、調律、センド、EQ、システム、Bluetooth、USB。 |
 | REC | CC マクロ（SAVE 画面以外）。 |
 | SAVE | USER キットと SAVE ALL / LOAD ALL。 |
 | HOME / GLO + OCT− | システムメニュー / 全発音停止。 |

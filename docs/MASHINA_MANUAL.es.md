@@ -17,7 +17,7 @@ G1 y G2 tienen 16 pads cada uno, con capas A/B independientes y 32 muestras comp
 | SEQ / PLAY | Explora muestras con SELECT o PRESET; PLAY inicia/detiene escucha sin efectos. |
 | ENV | PAD MAP, MIX, VELOCITY, PERFORMANCE; SELECT cambia página, K1–K4 editan valores. |
 | EDIT / FX / ARP | Edita muestra, efectos, humanización, alternancia y bancos de capas. |
-| GLO | Mezcla, afinación, envíos, EQ, sistema, Bluetooth, macros y USB. |
+| GLO | Mezcla, afinación, envíos, EQ, sistema, Bluetooth y USB. |
 | REC | Macros CC (fuera de SAVE). |
 | SAVE | Kits USER y SAVE ALL / LOAD ALL. |
 | HOME / GLO + OCT− | Menú del sistema / todas las notas apagadas. |

@@ -19,8 +19,8 @@ G1 and G2 each have 16 pads; both groups reference the same 32 sample slots. Eac
 | EDIT | Sample-specific sound editing. |
 | FX | Pad sends and shared distortion, delay, reverb, chorus pages. |
 | ARP | Humanization, hit alternation and layer bank modes. |
-| GLO | Mixer, pad mixer, tuning, sends, EQ, system, Bluetooth, CC macros and USB storage. SELECT changes pages. |
-| REC | Open MIDI CC macros (outside SAVE). |
+| GLO | Mixer, pad mixer, tuning, sends, EQ, system, Bluetooth and USB storage. SELECT changes pages. |
+| REC | Open/close MIDI CC macros (outside SAVE). |
 | SAVE | USER kit operations and separate SAVE ALL / LOAD ALL performance tools. |
 | HOME | System menu; return to performance view. |
 | GLO + OCT− | Panic (all notes off). |
@@ -33,7 +33,7 @@ SEQ displays slot name, rate, duration, bytes and current-kit layer usage. PLAY 
 The 32 fixed slots share **490,496 bytes (479 KiB) of PCM8 audio**. Rates: 8, 11.025, 16, 22.05 and 32 kHz. At 11.025 kHz this is about 44.5 seconds of total mono audio; higher rates use more bytes per second. The starter bank uses 11.025 kHz. Kits reference slot numbers: changing a slot or replacing the entire bank changes every kit that references it.
 
 ## 4. MIDI CC macros
-Up to 64 channel-specific mappings are available for supported pad/layer and global parameters. Open REC, press OCT+, then send a CC from your controller. Navigate to the desired group, pad, layer and parameter page; turn the target knob to capture the destination. The macro page returns automatically on capture. PRESET selects a row; ALGORITHM enables/disables it, K1 selects continuous/toggle mode, K2/K3 set the low/high limits, and K4 reverses the response. OCT− starts deletion, OCT+ confirms (OCT− cancels). Use SAVE ALL to persist mappings. Do not confuse CC numbers with note numbers; a MIDI controller must send the correct message type and channel.
+Up to 64 channel-specific mappings are available for supported pad/layer and global parameters. Open REC (independent of GLO), press OCT+, then send a CC from your controller. Navigate to the desired group, pad, layer and parameter page; turn the target knob to capture the destination. The macro page returns automatically on capture. PRESET selects a row; ALGORITHM enables/disables it, K1 selects continuous/toggle mode, K2/K3 set the low/high limits, and K4 reverses the response. OCT− starts deletion, OCT+ confirms (OCT− cancels). Use SAVE ALL to persist mappings. Do not confuse CC numbers with note numbers; a MIDI controller must send the correct message type and channel.
 
 ## 5. Kits and performance storage
 SAVE → USER: PRESET or K1 selects slot 001–008; K2 selects LOAD, K3 ERASE, K4 SAVE; OCT+ confirms. For occupied slots heed the overwrite/erase confirmation. In the name dialog, SELECT/ALGORITHM moves the cursor; PRESET or K knobs change the character. OCT+ confirms, OCT− cancels. A kit contains the settings of both groups, not copies of the shared samples.

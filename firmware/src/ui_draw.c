@@ -2644,15 +2644,15 @@ static void draw_cc_macro_position(void)
     if (!pages) pages = 1u;
     cv_begin(240, 18, T_BG);
     cv_rect(3, 1, 43, 16, T_VALUE);
-    cv_text_in(5, 1, 39, &AF_S, FELUCCA_UNIFIED_DRUMS?"GLO":"REC", T_INK, T_VALUE);
+    cv_text_in(5, 1, 39, &AF_S, "REC", T_INK, T_VALUE);
     cv_rect(48, 1, 90, 16, RGB(58,58,58));
     cv_text_in(51, 1, 84, &AF_S, "CC MACROS", T_TEXT, RGB(58,58,58));
     str_cpy(b, "MACRO ", sizeof b);
     fmt_int(b + 6, cm_count ? (int32_t)cm_pick + 1 : 0);
     cv_text(145, 1, &AF_S, b, T_VALUE);
-    fmt_int(b, FELUCCA_UNIFIED_DRUMS?8:page);
+    fmt_int(b, page);
     { uint32_t n = str_len(b); b[n++] = '/'; b[n] = 0; }
-    fmt_int(b + str_len(b), FELUCCA_UNIFIED_DRUMS?(SQ_USB_BANK_RUNTIME?9:8):pages);
+    fmt_int(b + str_len(b), pages);
     cv_text_r(237, 1, &AF_S, b, T_VALUE, T_BG);
     cv_blit(0, 222);
 }

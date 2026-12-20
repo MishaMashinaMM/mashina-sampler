@@ -8,7 +8,7 @@
 - 32 shared samples in 479 KiB (490,496 PCM8 bytes); supported rates: 8, 11.025, 16, 22.05, 32 kHz. Starter bank: 32 original sounds at 11.025 kHz.
 - G1/G2: two independent 16-pad groups with A/B sample layers, per-pad MIDI notes and separate or identical receive channels.
 - Eight paired USER kits, 64 assignable MIDI CC macros, live mixer, tuning, humanization and FX.
-- SEL switches group; LFO shows its sample-name grid; SEQ browses samples, PLAY auditions, REC opens macros.
+- SEL switches group; LFO shows its sample-name grid; SEQ browses samples, PLAY auditions, REC opens CC macros (separate from GLO).
 - USB and TRS MIDI, up to two Bluetooth MIDI controllers, FAT32 USB SMP4 bank loading and MSB1 complete musical backup restore without restarting.
 - Adaptive ceiling of 60 sounding sample layers plus four fade slots. Native tests reached 60 dry, 48 with distortion, 40 with distortion and all sends. **Not a physical real-time polyphony guarantee.**
 - Dedicated Web Library manages saved kits, samples, current performance and complete musical backups, including offline .MSB export for USB restore.

@@ -240,7 +240,7 @@ static void ud_ui_change(uint32_t k,uint32_t f,int32_t delta)
     ud_ui_dirty=1;
 }
 /* Four-track runtime controls; complete current performance storage. */
-enum { UDG_MIX,UDG_PADS,UDG_TUNE,UDG_SEND,UDG_EQ,UDG_SYS,UDG_BT,UDG_MACROS,
+enum { UDG_MIX,UDG_PADS,UDG_TUNE,UDG_SEND,UDG_EQ,UDG_SYS,UDG_BT,
 #if SQ_USB_BANK_RUNTIME
     UDG_USB_STORAGE,
 #endif
@@ -291,11 +291,12 @@ static uint32_t ud_text_sig(const char *s,uint32_t seed)
 {
     return str_hash(seed,s);
 }
-static const char *const udg_pages[]={"MIXER","PAD MIXER","TUNING","SENDS","EQ","SYSTEM","BLUETOOTH","CC MACROS"
+static const char *const udg_pages[]={"MIXER","PAD MIXER","TUNING","SENDS","EQ","SYSTEM","BLUETOOTH"
 #if SQ_USB_BANK_RUNTIME
     ,"USB STORAGE"
 #endif
 };
+_Static_assert(sizeof udg_pages/sizeof *udg_pages==UDG_COUNT,"GLO page titles");
 static uint8_t udg_seen[16],udg_activity[4];
 #if defined(FELUCCA_WEB) && FELUCCA_WEB
 /* Visual-only scan list on the browser; no assertion of real radio links. */
@@ -309,8 +310,8 @@ static void udg_enter(void)
     if(udg_page==UDG_BT)for(uint32_t i=0;i<NPAGES;++i)if(str_eq(PAGES[i].title,"BLUETOOTH")){ui.page=i;break;}
 #endif
 }
-static char sampler_notice[40];
 #if SQ_USB_BANK_RUNTIME
+static char sampler_notice[40];
 static void sampler_msg(const char *s){str_cpy(sampler_notice,s,sizeof sampler_notice);ud_ui_dirty=1;}
 #endif
 static void udg_input(void)
@@ -396,16 +397,20 @@ static void udg_footer(void)
         "K1-K4: EFFECT SENDS",
         "K1-3: GAIN / K4: EQ ON/OFF",
         "K1: LOAD / CPU & POLY: INFO",
-        "ALGORITHM: DEVICE / K: RADIO, LINK",
-        "OCT+ LEARN / OCT- DELETE"
+        "ALGORITHM: DEVICE / K: RADIO, LINK"
 #if SQ_USB_BANK_RUNTIME
         ,"OCT+ BROWSE"
 #endif
     };
+    _Static_assert(sizeof hint/sizeof *hint==UDG_COUNT,"GLO page hints");
     char b[8];fmt_int(b,udg_page+1);str_cpy(b+str_len(b),"/",2);fmt_int(b+str_len(b),UDG_COUNT);
     if(udg_page!=UDG_BT){
         lcd_fill(0,202,240,20,T_BG);
-        draw_text_line(4,204,232,&AF_X,udg_page>UDG_MACROS&&sampler_notice[0]?sampler_notice:hint[udg_page],T_TEXT,T_BG,0);
+        const char *message=hint[udg_page];
+#if SQ_USB_BANK_RUNTIME
+        if(udg_page==UDG_USB_STORAGE&&sampler_notice[0])message=sampler_notice;
+#endif
+        draw_text_line(4,204,232,&AF_X,message,T_TEXT,T_BG,0);
     }
     cv_begin(240,18,T_BG);
     cv_rect(3,1,43,16,T_VALUE);cv_text_in(5,1,39,&AF_S,"GLO",T_INK,T_VALUE);
@@ -524,7 +529,7 @@ static void udg_draw(void)
         udg_num(b,t->pan,1);draw_engine_grid_cell(2,"PAN",b,T_VALUE,(t->pan+64)*1000/128,ud_ui_hot==2);
         const char *unit;djf_format(song.g[G_DJF],b,&unit);str_cpy(b+str_len(b),unit,sizeof b-str_len(b));draw_engine_grid_cell(3,"DJ FILTER",b,T_VALUE,-1,ud_ui_hot==3);
         ui.force=0;
-        if(full){cv_begin(240,18,T_BG);cv_rect(3,1,43,16,T_VALUE);cv_text_in(5,1,39,&AF_S,"GLO",T_INK,T_VALUE);cv_text(51,1,&AF_S,"MIXER",T_TEXT);cv_text_r(237,1,&AF_S,SQ_USB_BANK_RUNTIME?"1/9":"1/8",T_VALUE,T_BG);cv_blit(0,222);}
+        if(full){cv_begin(240,18,T_BG);cv_rect(3,1,43,16,T_VALUE);cv_text_in(5,1,39,&AF_S,"GLO",T_INK,T_VALUE);cv_text(51,1,&AF_S,"MIXER",T_TEXT);cv_text_r(237,1,&AF_S,SQ_USB_BANK_RUNTIME?"1/8":"1/7",T_VALUE,T_BG);cv_blit(0,222);}
         return;
     }
 #if SQ_USB_BANK_RUNTIME
@@ -681,8 +686,8 @@ static int ud_ui_input(uint32_t pressed)
     if(ud_store_pending())return 1; /* keep confirmed operation arguments stable */
     if(ud_ui_page==UDUI_SEQ&&(UDP(B_GLO)||UDP(B_REC)||UDP(B_EDIT)||UDP(B_FX)||UDP(B_ENV)||UDP(B_LFO)||UDP(B_ARP)||UDP(B_SAVE))){uint32_t f=irq_save();ud_preview_stop(&ud_device);irq_restore(f);}
     if(UDP(B_SCL)){udg_track^=1u;ud_ui_edit_signature=~0u;ud_glo_drawn=255;ud_speed_reset();ui.force=1;ud_ui_dirty=1;return 1;}
-    if(UDP(B_REC)&&ud_ui_page!=UDUI_SAVE){ud_ui_active=1;ud_ui_page=UDUI_GLO;udg_page=UDG_MACROS;udg_enter();cm_ui_open=1;return 1;}
-    if(UDP(B_GLO)){ud_ui_active=1;ud_ui_page=UDUI_GLO;udg_enter();if(udg_page==UDG_MACROS&&cm_wait!=2)cm_ui_open=1;return 1;}
+    if(UDP(B_REC)&&ud_ui_page!=UDUI_SAVE){ud_ui_active=1;cm_wait=0;cm_ui_open=1;ui.force=1;ud_ui_dirty=1;return 1;}
+    if(UDP(B_GLO)){ud_ui_active=1;ud_ui_page=UDUI_GLO;udg_enter();return 1;}
 #if SQ_USB_BANK_RUNTIME
     if(ud_ui_page==UDUI_GLO&&udg_page==UDG_USB_STORAGE){
         if(UDP(B_OCTUP)){usb_bank_request=1;return 1;}
@@ -726,7 +731,7 @@ static int ud_ui_input(uint32_t pressed)
             uint32_t lock=irq_save();ud_device.bank_on=1;ud_device.bank_pick=UDP(B_OCTDN)?1:2;ud_bank_refresh(&ud_device);irq_restore(lock);ud_ui_dirty=1;
         }
     }
-    if(ud_ui_page==UDUI_GLO){udg_input();if(udg_page==UDG_MACROS&&cm_wait!=2){cm_ui_open=1;ui.force=1;}return 1;}
+    if(ud_ui_page==UDUI_GLO){udg_input();return 1;}
     if(ud_ui_page==UDUI_SAVE){
         static const char alphabet[]=" ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_:";
         int32_t d=panel_enc(EN_SELECT);
