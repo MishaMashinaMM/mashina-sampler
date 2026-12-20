@@ -499,6 +499,30 @@ EXPORT uint32_t web_ud_wire_call(uint32_t n,uint32_t now,uint32_t link){
 #endif
     return reply;
 }
+#if UD_SMP && FELUCCA_NO_SEQUENCER
+/* Test-only USB file source: the exact shared restore transaction, with
+ * sequential read discipline and injectable source errors. No device RAM
+ * allocation; this input buffer exists only in the WASM host build. */
+static uint8_t web_msb_file[MSB_MAX];
+typedef struct {uint32_t size,pos,fail;} web_msb_t;
+static int web_msb_read(void *ctx,uint32_t off,uint8_t *out,uint32_t n){
+    web_msb_t *v=ctx;if(!off)v->pos=0;
+    if(off!=v->pos||off>v->size||n>v->size-off||(v->fail>=off&&v->fail-off<n))return 1;
+    memcpy(out,web_msb_file+off,n);v->pos+=n;return 0;
+}
+static int web_msb_ready(void *ctx){
+    (void)ctx;ud_panic(&web_ud);web_ud_pos=CTL;fm1_alnk0_irq();
+    return !panic_all_req&&udl_write_enabled();
+}
+EXPORT uint8_t *web_ud_msb_buffer(void){return web_msb_file;}
+EXPORT uint32_t web_ud_msb_capacity(void){return MSB_MAX;}
+EXPORT uint32_t web_ud_msb_load(uint32_t n,uint32_t fail){
+    if(n>sizeof web_msb_file)return MSB_INVALID;
+    ud_panic(&ud_device);ud_panic(&web_ud);web_ud_pos=CTL;panic_all_req=0;
+    web_msb_t v={n,0,fail};
+    return msb_restore(web_msb_read,&v,n,web_msb_ready,0);
+}
+#endif
 EXPORT void web_ud_flash_fail_after(int32_t n){web_fail_flash_after=n;web_torn_bytes=0;}
 EXPORT void web_ud_flash_torn(int32_t n,uint32_t bytes){web_fail_flash_after=n;web_torn_bytes=bytes;}
 EXPORT uint32_t web_ud_snapshot_save(void){ud_store_save();return ud_store_status;}

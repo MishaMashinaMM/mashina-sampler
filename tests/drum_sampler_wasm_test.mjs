@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {decodeSampleBank,encodeSampleBank,stageSample,emptySamples} from '../web/drums-sample-core.mjs';
 import {DrumLibraryProtocol,RC} from '../web/emu/drums-library-protocol.mjs';
-import {capture,currentRefs,renamed,KIND} from '../web/drums-library-core.mjs';
-import {fullJSON,importFull,captureComplete,restoreComplete} from '../web/drum-sampler-backup.mjs';
+import {capture,currentRefs,renamed,KIND,crc32} from '../web/drums-library-core.mjs';
+import {fullJSON,importFull,captureComplete,restoreComplete,encodeMSB,MSB_HEADER,MSB_SAMPLE_OFF} from '../web/drum-sampler-backup.mjs';
 const CAP=490496, wasm=readFileSync('build/emu/felucca.wasm'),data=new Uint8Array(readFileSync('build/emu/starter-samples.bin'));
 const slots=decodeSampleBank(data,CAP);
 async function boot(image){
@@ -64,3 +64,59 @@ const empty=await p.writeSampleBank(encodeSampleBank(emptySamples(),CAP),replace
 assert.equal(decodeSampleBank(empty.data,CAP).filter(Boolean).length,0);
 const erased=nor.slice();({e,nor}=await boot(erased));assert.equal(e.web_ud_smp_length(31),0);
 console.log('PASS: SMP4 browser protocol, two groups, 32 pads audible, backup and restore, slot 32 update and empty bank persist across boot');
+
+
+// A complete MSB on USB uses the exact native transaction, no SysEx/browser
+// transport for the actual restore. Test a maximum-size PCM pool, all kit
+// slots including an erased former reference, MIDI routing and macro data.
+({e,nor,p,validate}=await boot());
+const original=await captureComplete(p,validate);
+const usb=importFull(fullJSON(original.kits,original.samples),validate);
+usb.kits.kits[7]=renamed(KIND.KIT,usb.kits.kits[0],'USB LIVE SET');
+usb.kits.kits[0]=new Uint8Array(1184);
+usb.kits.current[602]=usb.kits.current[1210]=8;
+usb.kits.current[576]=usb.kits.current[1184]=9;
+usb.kits.current[2440]=1;
+// One valid global-level CC assignment; choose an allowed controller number.
+let macro=false;
+for(let cc=20;cc<120;cc++){
+ usb.kits.current.set([cc,8,7,1,1,0,127],2441);
+ if(validate(KIND.CURRENT,usb.kits.current)){macro=true;break;}
+}
+assert.ok(macro,'valid CC macro');
+usb.samples=encodeSampleBank(stageSample(emptySamples(),31,{name:'FULL CAPACITY',rate:8000,pcm:new Int8Array(CAP).fill(63)}),CAP);
+const msb=encodeMSB(usb,validate);
+assert.equal(msb.length,e.web_ud_msb_capacity());
+function loadMSB(bytes,fail=0xffffffff){
+ new Uint8Array(e.memory.buffer,e.web_ud_msb_buffer(),bytes.length).set(bytes);
+ return e.web_ud_msb_load(bytes.length,fail);
+}
+const untouched=nor.slice();
+// Broken magic, payload checksums, lengths, semantic kit/current records,
+// dangling current reference and source removal all reject without writes.
+const broken=msb.slice();broken[0]^=1;assert.notEqual(loadMSB(broken),0);
+assert.notEqual(loadMSB(msb.subarray(0,msb.length-1)),0);
+broken.set(msb);broken[msb.length-1]^=1;assert.notEqual(loadMSB(broken),0);
+broken.set(msb);broken[MSB_HEADER+2892+20]^=1;assert.notEqual(loadMSB(broken),0);
+assert.notEqual(loadMSB(msb,msb.length-1),0);
+function recalcCurrent(bytes){
+ const d=new DataView(bytes.buffer);
+ d.setUint32(24,crc32(bytes.subarray(MSB_HEADER,MSB_HEADER+2892)),true);
+ d.setUint32(68,crc32(bytes.subarray(0,68)),true);
+}
+broken.set(msb);broken[MSB_HEADER+576]=17;recalcCurrent(broken);assert.notEqual(loadMSB(broken),0);
+broken.set(msb);broken[MSB_HEADER+602]=broken[MSB_HEADER+1210]=1;recalcCurrent(broken);assert.notEqual(loadMSB(broken),0);
+assert.deepEqual(nor,untouched,'invalid or unreadable backup made no NOR writes');
+assert.equal(loadMSB(msb),0,'complete USB restore');
+const usbLive=await captureComplete(p,validate);
+assert.deepEqual(usbLive.kits,usb.kits);assert.deepEqual(usbLive.samples,usb.samples);
+assert.equal(e.web_ud_saved_rx(0),9);assert.equal(e.web_ud_saved_rx(1),9);
+assert.equal(e.web_ud_macro_state(0),1);
+assert.equal(e.web_ud_smp_length(31),CAP);
+assert.equal(e.web_ud_library_read(0),3);assert.equal(e.web_ud_library_read(7),0);
+// Runtime restore must also have saved the exact current performance.
+const restoredNOR=nor.slice();({e,nor,p,validate}=await boot(restoredNOR));
+const persisted=await captureComplete(p,validate);
+assert.deepEqual(persisted.kits,usb.kits);assert.deepEqual(persisted.samples,usb.samples);
+assert.equal(e.web_ud_macro_state(0),1);
+console.log('PASS: maximum-capacity MSB1 preflight rejects malformed/read-failed input with zero writes; complete runtime restore and automatic SAVE ALL persist kits, samples, current performance and CC macros');

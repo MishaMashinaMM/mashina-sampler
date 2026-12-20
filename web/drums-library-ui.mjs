@@ -12,7 +12,7 @@ let kits=[],projects=[],selected=new Set(),anchor=-1,projectSelected=-1,kitPage=
 const status=s=>$('status').textContent=s;
 const screen=transferScreen(navigator,document,message=>{$('screen-status').textContent=message;});
 const touch=matchMedia('(pointer: coarse)').matches;
-const backupWorkspace=initSamplerBackup({connection:()=>{if(!device?.connected)throw Error('Connect FM1 first');return device;},busy:()=>busy,ready:()=>!!validator,kitPending:queueCount,connected:()=>!!device?.connected&&!offline,validate:()=>validator.validate,task,question,progress,readFile,download,error:err,disconnect,setWorkspace,status});
+const backupWorkspace=initSamplerBackup({connection:()=>{if(!device?.connected)throw Error('Connect FM1 first');return device;},busy:()=>busy,ready:()=>!!validator,kitPending:queueCount,connected:()=>!!device?.connected&&!offline,validate:()=>validator.validate,task,question,progress,readFile,download,downloadBinary,error:err,disconnect,setWorkspace,status});
 const show=(id,on)=>$(id).hidden=!on;
 const disable=(id,on)=>$(id).disabled=!!on;
 const name=(k,d)=>d?nameOf(k,d):'—';
@@ -71,6 +71,16 @@ async function refresh(){
 function download(j,defaultName){
  const wrap=el('div'),input=el('input');input.value=defaultName;input.setAttribute('aria-label','JSON filename');input.style.width='100%';wrap.append(el('p','Choose a filename. The JSON is downloaded to this device (usually Downloads on Android).'),input);
  showModal('Save JSON',wrap,[{label:'Cancel',run:closeModal},{label:'Save',primary:true,run:()=>{let n=input.value.trim();if(!n||/[\\/:*?"<>|]/.test(n)){input.focus();return;}if(!n.toLowerCase().endsWith('.json'))n+='.json';downloadJSON(j,n,true);closeModal();status('Download requested: '+n);}}]);input.select();
+}
+function downloadBinary(data,defaultName){
+ const wrap=el('div'),input=el('input');input.value=defaultName;input.setAttribute('aria-label','USB backup filename');input.style.width='100%';
+ wrap.append(el('p','Save this .MSB file in the MASHINA-DRUM-SAMPLER folder on a FAT32 USB stick.'),input);
+ showModal('Export USB backup',wrap,[{label:'Cancel',run:closeModal},{label:'Save',primary:true,run:()=>{
+  let n=input.value.trim();if(!n||/[\\/:*?"<>|]/.test(n)){input.focus();return;}if(!n.toUpperCase().endsWith('.MSB'))n+='.MSB';
+  const url=URL.createObjectURL(new Blob([data],{type:'application/octet-stream'})),a=el('a');
+  a.href=url;a.download=n;a.hidden=true;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+  closeModal();status('USB backup download requested: '+n);
+ }}]);input.select();
 }
 function readFile(){return new Promise((resolve,reject)=>{fileResolve={resolve,reject};$('file').value='';$('file').click();});}
 $('file').onchange=async()=>{const f=$('file').files[0],p=fileResolve;fileResolve=null;if(!p)return;if(!f){p.resolve(null);return;}try{if(f.size>32*1024*1024)throw Error('JSON exceeds the 32 MiB limit');p.resolve({json:JSON.parse(await f.text()),name:f.name});}catch(e){p.reject(e);}};
@@ -228,4 +238,5 @@ async function init(){
 }
 if(touch)$('kit-manual-controls').open=true;
 render();init();
+
 

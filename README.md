@@ -9,9 +9,9 @@
 - G1/G2: two independent 16-pad groups with A/B sample layers, per-pad MIDI notes and separate or identical receive channels.
 - Eight paired USER kits, 64 assignable MIDI CC macros, live mixer, tuning, humanization and FX.
 - SEL switches group; LFO shows its sample-name grid; SEQ browses samples, PLAY auditions, REC opens macros.
-- USB and TRS MIDI, up to two Bluetooth MIDI controllers, FAT32 USB SMP4 bank loading.
+- USB and TRS MIDI, up to two Bluetooth MIDI controllers, FAT32 USB SMP4 bank loading and MSB1 complete musical backup restore without restarting.
 - Adaptive ceiling of 60 sounding sample layers plus four fade slots. Native tests reached 60 dry, 48 with distortion, 40 with distortion and all sends. **Not a physical real-time polyphony guarantee.**
-- Dedicated Web Library manages saved kits, samples, current performance and complete musical backups.
+- Dedicated Web Library manages saved kits, samples, current performance and complete musical backups, including offline .MSB export for USB restore.
 - No patterns, songs or internal sequencer.
 - Shared red-orange accent (`#F2420C`) across the firmware display, Web Emulator, Web Installer and Web Library.
 

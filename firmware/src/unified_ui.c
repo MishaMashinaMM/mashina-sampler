@@ -533,9 +533,9 @@ static void udg_draw(void)
         lcd_fill(0,0,240,240,T_BG);
         draw_text_line(4,5,232,&AF_M,"USB STORAGE",T_VALUE,T_BG,0);
         draw_text_line(4,47,232,&AF_M,usb_bank_host?"USB HOST MODE":"CONNECT POWERED STICK",T_TEXT,T_BG,0);
-        draw_text_line(4,83,232,&AF_M,"OCT+ BROWSE BANKS",T_VALUE,T_BG,0);
-        draw_text_line(4,123,232,&AF_S,"ALL 32 SAMPLE SLOTS REPLACED",T_TEXT,T_BG,0);
-        draw_text_line(4,145,232,&AF_S,"USER KITS KEPT",T_TEXT,T_BG,0);
+        draw_text_line(4,83,232,&AF_M,"OCT+ BROWSE FILES",T_VALUE,T_BG,0);
+        draw_text_line(4,123,232,&AF_S,"SMP: REPLACE SAMPLES",T_TEXT,T_BG,0);
+        draw_text_line(4,145,232,&AF_S,"MSB: FULL RESTORE",T_TEXT,T_BG,0);
         if(usb_bank_host)draw_text_line(4,176,232,&AF_S,"OCT- EXIT USB HOST",T_VALUE,T_BG,0);
         udg_footer();return;
     }

@@ -44,5 +44,7 @@ Chrome/Edge と USB MIDI/SysEx を使用。Android Chrome は USB ホスト/OTG 
 ## 7. USB メモリー
 FAT32 のルートに `MASHINA-DRUM-SAMPLER` フォルダーを作り、任意名の SMP4 .SMP を入れます。外部電源対応の OTG アダプターを使用。GLO → USB STORAGE → OCT+ でホストモード、画面に従い選択・ロード。OCT− で終了。ホストモード中は PC に接続しないでください。旧 SMP3 と SEQUENCER バックアップは非互換です。
 
+完全なセットを USB から復元するには、Web Library の BACKUP で完全バックアップを読み取るか、DRUM SAMPLER の既存 JSON を開き、**Export USB Backup (.MSB)** を選択します。.SMP と同じフォルダーに .MSB をコピー。GLO → USB STORAGE → OCT+ で PRESET を使って MSB を選び、OCT+ で確認します。SMP はサンプルのみ、MSB は 8 キット、サンプル、現在の演奏設定、CC マクロを置き換えます。外部 MIDI を停止し、キーを離してください。BACKUP VERIFIED まで待ちます。書き込み前にファイル全体を検証し、SAVE ALL を自動実行するため再起動不要です。Bluetooth ペアリングやシステム設定は変わりません。途中で電源や USB を抜くと復元が不完全になる場合があります。
+
 ## 8. 同時発音とエミュレーター
 最大 60 レイヤー音＋4 フェード音の適応制御。2 レイヤーの打音は 2 音を使う場合があります。ネイティブテストはドライ 60、歪み 48、歪み＋全センド 40。実機の測定値ではありません。2 コア/320 MHz、Bluetooth 有効で両コントローラー、CC、重なる長い音、FX、ノート解除、保存をテストしてください。Web Emulator は Switch on で起動し WASM、模擬フラッシュと Bluetooth を使用します。エミュレーターのバックアップは実機用 Library バックアップとは別です。

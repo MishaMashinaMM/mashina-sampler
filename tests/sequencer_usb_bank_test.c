@@ -42,7 +42,9 @@ int main(void){
  clu(10)[z-32+11]=32;smp_put32(clu(10)+z-32+28,sizeof bank);
  shortentry(clu(10)+z,"808     SMP",32,6,sizeof bank);z+=32;
  shortentry(clu(10)+z,"IGNORE  WAV",32,6,sizeof bank);z+=32;
- shortentry(clu(10)+z,"HIDDEN  SMP",34,6,sizeof bank);
+ shortentry(clu(10)+z,"HIDDEN  SMP",34,6,sizeof bank);z+=32;
+ shortentry(clu(10)+z,"LIVESET MSB",32,6,sizeof bank);z+=32;
+ unsigned zz=longdir(clu(10)+z,"another setup.MsB","ANOTHE~1MSB",6);clu(10)[z+zz-32+11]=32;smp_put32(clu(10)+z+zz-32+28,sizeof bank);
  shortentry(clu(4),"BANK    SMP",32,6,sizeof bank);
  memcpy(bank,SMP_MAGIC,4);smp_put32(bank+4,SMP_VERSION);smp_put32(bank+12,1024);
  smp_put32(bank+24,1024);smp_put32(bank+28,11025);memcpy(bank+32,"KICK",4);
@@ -51,14 +53,14 @@ int main(void){
  memcpy(clu(6),bank,512);memcpy(clu(9),bank+512,512);memcpy(clu(7),bank+1024,512);memcpy(clu(8),bank+1536,512);
  sqfat_t f={BLOCKS,0,0,0,0,0,0,sector,read_disk,0};assert(!sf_mount(&f));assert(f.root==2);
  uint32_t count,folder;
- sqfat_named_t names[2];
+ sqfat_named_t names[4];
  assert(!sf_named_folder(&f,&folder)&&folder==10);
- assert(!sf_named_dir(&f,folder,names,2,&count)&&count==2);
- assert(!strcmp(names[0].name,"808")&&!strcmp(names[1].name,"INDUSTRIAL PERCUSSION"));
- assert(names[1].cluster==6&&names[1].size==sizeof bank);
+ assert(!sf_named_dir(&f,folder,names,4,&count)&&count==4);
+ assert(!strcmp(names[0].name,"808")&&!strcmp(names[1].name,"ANOTHER SETUP")&&!strcmp(names[2].name,"INDUSTRIAL PERCUSSION")&&!strcmp(names[3].name,"LIVESET"));
+ assert(names[2].cluster==6&&names[2].size==sizeof bank&&names[0].kind==SF_SMP&&names[1].kind==SF_MSB&&names[2].kind==SF_SMP&&names[3].kind==SF_MSB);
  assert(sf_named_dir(&f,folder,names,1,&count)==-3);
- assert(!sf_named_dir(&f,folder,names,2,&count)&&count==2);
- uint32_t file=names[1].cluster,size=names[1].size;
+ assert(!sf_named_dir(&f,folder,names,4,&count)&&count==4);
+ uint32_t file=names[2].cluster,size=names[2].size;
  sqfat_file_t v={&f,file,file,0,size};assert(!sq_usb_header(&v,h));assert(!memcmp(h,bank,SMP_HEADER));
  memset(nor,255,sizeof nor);const smp_io_t io={nr,ne,np,0};
  /* Invalid payload must not erase or program anything. */

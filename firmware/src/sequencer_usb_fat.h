@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-only
- * Small read-only FAT32 reader for MASHINA-DRUM-SAMPLER and named .SMP banks.
+ * Small read-only FAT32 reader for MASHINA-DRUM-SAMPLER and named .SMP banks and .MSB backups.
  * One cached sector, no filesystem writes. Caller supplies the block reader.
  */
 #ifndef SQ_USB_FAT_H
@@ -10,7 +10,8 @@
 #endif
 typedef struct {uint32_t blocks,fat,data,spc,root,max,fatsz;uint8_t *sec;int (*read)(void *,uint32_t);void *ctx;} sqfat_t;
 /* Display names are bounded; cluster and length always identify the exact file. */
-typedef struct {uint32_t cluster,size;char name[24];} sqfat_named_t;
+enum {SF_SMP=0,SF_MSB=1};
+typedef struct {uint32_t cluster,size;char name[23];uint8_t kind;} sqfat_named_t;
 static uint32_t sf_le(const uint8_t *p,uint32_t n){uint32_t v=0;while(n)v=(v<<8)|p[--n];return v;}
 static int sf_read(sqfat_t *f,uint32_t lba){return lba>=f->blocks||f->read(f->ctx,lba);}
 static int sf_cluster(sqfat_t *f,uint32_t c){return c>=2&&c<=f->max;}
@@ -40,7 +41,7 @@ static uint32_t sf_next(sqfat_t *f,uint32_t c){
 }
 static uint32_t sf_lba(sqfat_t *f,uint32_t c){return f->data+(c-2)*f->spc;}
 static uint32_t sf_checksum(const uint8_t *e){uint8_t s=0;for(unsigned i=0;i<11;i++)s=(uint8_t)(((s&1)?128:0)+(s>>1)+e[i]);return s;}
-/* Scan one directory for the named folder or for its .SMP files. */
+/* Scan one directory for the named folder or for its .SMP/.MSB files. */
 static int sf_scan(sqfat_t *f,uint32_t c,sqfat_named_t *named,uint32_t cap,uint32_t *count,uint32_t *folder){
     static const uint8_t at[13]={1,3,5,7,9,14,16,18,20,22,24,28,30};
     char name[261];uint32_t ord=0,sum=256,steps=0;memset(name,0,sizeof name);
@@ -71,13 +72,13 @@ static int sf_scan(sqfat_t *f,uint32_t c,sqfat_named_t *named,uint32_t cap,uint3
                             if(e[8]!=' '){name[j++]='.';for(unsigned i=8;i<11&&e[i]!=' ';i++)name[j++]=(char)e[i];}
                         }
                         unsigned n=0;while(n<260&&name[n])n++;
-                        if(n>4&&!memcmp(name+n-4,".SMP",4)){
+                        if(n>4&&(!memcmp(name+n-4,".SMP",4)||!memcmp(name+n-4,".MSB",4))){
                             if(*count==cap)return -3;
-                            sqfat_named_t item={clu,sf_le(e+28,4),{0}};
-                            unsigned z=n-4;if(z>23)z=23;
+                            sqfat_named_t item={clu,sf_le(e+28,4),{0},name[n-2]=='S'?SF_MSB:SF_SMP};
+                            unsigned z=n-4;if(z>=sizeof item.name)z=sizeof item.name-1;
                             memcpy(item.name,name,z);
                             /* Stable name ordering, preserving distinct file locations. */
-                            uint32_t k=0;while(k<*count&&memcmp(named[k].name,item.name,24)<=0)k++;
+                            uint32_t k=0;while(k<*count&&memcmp(named[k].name,item.name,sizeof item.name)<=0)k++;
                             for(uint32_t j=(*count)++;j>k;j--)named[j]=named[j-1];
                             named[k]=item;
                         }

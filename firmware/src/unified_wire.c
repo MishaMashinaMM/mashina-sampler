@@ -171,4 +171,7 @@ static uint32_t udw_reply(const uint8_t *a,uint32_t n,uint8_t *out,uint32_t now,
     }
     return 2;
 }
+#if UD_SMP && FELUCCA_NO_SEQUENCER
+#include "unified_msb.h"
+#endif
 #endif

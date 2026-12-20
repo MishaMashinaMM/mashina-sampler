@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-import {backupJSON,importBackup,capture,applyChanges,planChanges,equal,crc32} from './drums-library-core.mjs';
+import {backupJSON,importBackup,capture,applyChanges,planChanges,equal,crc32,validateSnapshot,currentRefs,SIZE,KIND,KIT_COUNT} from './drums-library-core.mjs';
 import {SAMPLE_HEADER_BYTES,encodeSampleBank,decodeSampleBank} from './drums-sample-core.mjs';
 const FORMAT='MASHINA-DRUM-SAMPLER-COMPLETE', CAP=490496;
 const normalize=(data,capacity)=>encodeSampleBank(decodeSampleBank(data,capacity),capacity);
@@ -14,6 +14,21 @@ export function importFull(j,validate,capacity=CAP){
  const raw=Uint8Array.from(s.hex.match(/../g),x=>parseInt(x,16));
  if(crc32(raw)!==parseInt(s.crc32,16))throw Error('Backup sample checksum mismatch');
  return {kits:k,samples:normalize(raw,capacity)};
+}
+// MSB1 has a bounded binary header and the exact portable wire records.
+ // No raw flash sectors, system settings or device-specific credentials.
+export const MSB_HEADER=72,MSB_SAMPLE_OFF=MSB_HEADER+SIZE[KIND.CURRENT]+KIT_COUNT*SIZE[KIND.KIT];
+export function encodeMSB(complete,validate,capacity=CAP){
+ const k=validateSnapshot(complete.kits,validate),samples=normalize(complete.samples,capacity);
+ if(currentRefs(k.current).some(id=>k.kits[id]?.[0]!==1))throw Error('Current performance references an empty kit');
+ const data=new Uint8Array(MSB_SAMPLE_OFF+samples.length),d=new DataView(data.buffer);
+ data.set([77,83,66,49]); // MSB1
+ const put=(p,v)=>d.setUint32(p,v,true);
+ [1,SIZE[KIND.CURRENT],SIZE[KIND.KIT],KIT_COUNT,samples.length,crc32(k.current)].forEach((v,i)=>put(4+i*4,v));
+ let pos=MSB_HEADER;data.set(k.current,pos);pos+=k.current.length;
+ k.kits.forEach((r,i)=>{put(28+i*4,crc32(r));data.set(r,pos);pos+=r.length;});
+ put(60,crc32(samples));put(68,crc32(data.subarray(0,68)));
+ data.set(samples,pos);return data;
 }
 export async function captureComplete(p,validate,progress=()=>{}){
  const cap=await p.sampleCapability(),kits=await capture(p,validate,progress);
@@ -41,6 +56,7 @@ export function initSamplerBackup(bridge){
   $('full-save').disabled=bridge.busy()||!bridge.connected();
   $('full-open').disabled=bridge.busy()||!bridge.ready();
   $('full-write').disabled=bridge.busy()||!bridge.connected()||!full;
+  $('full-usb').disabled=bridge.busy()||!bridge.ready()||!full;
   $('full-info').textContent=full?sourceName+' · validated complete backup':'No complete backup selected.';
  };
  const act=(id,fn)=>{$(id).onclick=async()=>{try{await fn();}catch(e){bridge.error(e);}finally{render();}};};
@@ -49,13 +65,19 @@ export function initSamplerBackup(bridge){
   let json=null;
   await bridge.task('Read complete FM1 backup',async()=>{
    const a=await captureComplete(bridge.connection().protocol,bridge.validate(),bridge.progress);
-   json=fullJSON(a.kits,a.samples);bridge.setWorkspace(a.kits,false);
+   json=fullJSON(a.kits,a.samples);full={kits:a.kits,samples:a.samples};sourceName="FM1 backup";bridge.setWorkspace(a.kits,false);
   });
   if(json)bridge.download(json,'mashina-drum-sampler-complete.json');
  });
  act('full-open',async()=>{
   const f=await bridge.readFile();if(!f)return;
   full=importFull(f.json,bridge.validate());sourceName=f.name;
+ });
+ act('full-usb',async()=>{
+  if(!full)throw Error('Read or open a complete backup first');
+  const data=encodeMSB(full,bridge.validate());
+  const name=sourceName.replace(/\.json$/i,'');
+  bridge.downloadBinary(data,name==='FM1 backup'?'LIVE-SET.MSB':name+'.MSB');
  });
  act('full-write',async()=>{
   if(bridge.kitPending())throw Error('Write or discard the staged kit queue before complete restore');
