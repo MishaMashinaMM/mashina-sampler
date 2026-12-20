@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
-/* The palettes and the real canvas/text renderer (src/gfx.c): historical identities select the same exact JIANT colors,
- * JIANT text contrast, the alpha blend, the ramp cache, the fonts' metrics and the ellipsis.
+/* The palettes and the real canvas/text renderer (src/gfx.c): historical identities select the sampler palette,
+ * its text contrast, the alpha blend, the ramp cache, the fonts' metrics and the ellipsis.
  * Optional: a palette sheet (PPM). */
 #include <stdint.h>
 #include <stdio.h>
@@ -151,9 +151,8 @@ int main(int argc, char **argv)
     palette_set(UI_JIANT_INDEX);
     assert(ux.gen == generation + 1);
     (void)ramp(T_THEME,T_BG); assert(rc.gen == ux.gen);
-    /* fonts: Chakra Petch (JIANT 0.5) S 12 px; (0.8.9) M Inter Tight SemiBold 15 px (the values, as the 0.6), L Michroma
-     * 18 px; tabular digits; the ellipsis; L has capitals only */
-    assert(AF_S.h == 16 && AF_S.asc == 12 && AF_M.h == 19 && AF_M.asc == 15 && AF_L.h == 26 && AF_L.asc == 21);
+    /* Sampler's generated Oxanium S/M/L: 12/15/18 px; tabular digits, ellipsis and capitals-only L. */
+    assert(AF_S.h == 15 && AF_S.asc == 12 && AF_M.h == 18 && AF_M.asc == 14 && AF_L.h == 21 && AF_L.asc == 17);
     assert(text_w(&AF_M, "0000") == text_w(&AF_M, "1111") && text_w(&AF_S, "1.25") == text_w(&AF_S, "8.75"));
     assert(glyph(&AF_S, (uint8_t)ELLIPSIS) != glyph(&AF_S, '?') && glyph(&AF_M, (uint8_t)ELLIPSIS) != glyph(&AF_M, '?'));
     assert(text_w(&AF_L, "abc") == text_w(&AF_L, "ABC"));
