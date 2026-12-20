@@ -1,0 +1,33 @@
+name: Import tested DRUM SAMPLER source
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/import-sampler.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  import:
+    if: github.repository == 'MishaMashinaMM/mashina-sampler' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: MishaMashinaMM/mashina-sequencer
+          ref: e2fd9e6e9efc0f9a6afe31c986d31ec16fbb92a8
+          path: upstream-sampler
+          persist-credentials: false
+      - name: Import the exact tested source snapshot without unrelated CI workflows
+        run: |
+          set -euo pipefail
+          test ! -e firmware/src/felucca.c
+          test "$(git -C upstream-sampler rev-parse HEAD)" = e2fd9e6e9efc0f9a6afe31c986d31ec16fbb92a8
+          git -C upstream-sampler archive HEAD | tar -x --exclude='.github/workflows' --exclude='.github/workflows/*'
+          rm -rf upstream-sampler
+          git add -A
+          git diff --cached --stat
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Import tested DRUM SAMPLER source (sequencer e2fd9e6)' 
+          git push origin HEAD:main
