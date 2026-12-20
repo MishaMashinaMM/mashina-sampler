@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """Assemble the isolated destructive DRUM SAMPLER hardware-test installer."""
 import hashlib,json,os,shutil,subprocess
+from render_sampler_manuals import render
 from pathlib import Path
 root=Path(__file__).resolve().parents[1]
 out=root/"build/drum-sampler-device-installer"
@@ -25,9 +26,12 @@ shutil.copytree(root/"build/sampler-web-library",out/"web-library",dirs_exist_ok
 assert (out/"web-library/index.html").is_file()
 assert (out/"web-library/felucca.wasm").is_file()
 assert (out/"web-library/drum-sampler-backup.mjs").is_file()
-(out/"manual").mkdir(exist_ok=True)
-shutil.copy(root/"web/drum-sampler-manual.html",out/"manual/index.html")
-shutil.copy(root/"web/drums-library.css",out/"manual/drums-library.css")
+render(out/"manual")
+shutil.copytree(root/"build/emu",out/"emu",dirs_exist_ok=True)
+for obsolete in ("unified.html", "unified-worklet.js"):
+    (out/"emu"/obsolete).unlink(missing_ok=True)
+assert (out/"emu/felucca.wasm").read_bytes()==(out/"web-library/felucca.wasm").read_bytes()
+assert (out/"emu/starter-samples.bin").read_bytes()==(out/"web-library/starter-samples.bin").read_bytes()
 shutil.copy(root/"docs/DRUM-SAMPLER-DEVELOPMENT.md",out/"DRUM-SAMPLER-DEVELOPMENT.md")
 # Same parser, package geometry and identity checks used by the user installer.
 subprocess.run(["node","--input-type=module","-e", """
@@ -52,6 +56,6 @@ Use two controllers on CH1/CH2; test same-channel mappings, macro learn,
 source-specific note release, SAVE ALL/power-cycle, and sample-bank transfers.
 60 is the adaptive DSP ceiling, not a measured hardware guarantee.
 Use a compatible externally powered OTG adapter for FAT32 sticks, never a
-computer while in USB host mode. See manual/index.html and Web Library guide.
+computer while in USB host mode. See manual/index.html (six languages), Web Library guide and emu/index.html.
 """,encoding="utf-8")
 print("PASS: standalone destructive sampler installer, manifest and checksums")

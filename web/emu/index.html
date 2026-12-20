@@ -13,9 +13,9 @@
 <style>
 /* DotGothic16 (SIL OFL 1.1, fonts/OFL.txt), cut to printable ASCII, for the knob labels */
 @font-face { font-family: "DotGothic16"; src: url("fonts/DotGothic16-subset.woff") format("woff"); font-display: swap; }
-:root { --bg: #8e8e93; --fg: #111; --dim: #2c2c2e; --rule: #5a5a5e;
+:root { --bg: #000; --fg: #fff; --dim: #b8b8b8; --rule: #555;
         --body: #1d1d1f; --tray: #141415; --part: #2a2a2d; --edge: #3a3a3e; --label: #d6d6d8;
-        --lit: #00c8e8; --green: #00c8e8; color-scheme: light; }
+        --lit: #f2420c; --green: #f2420c; color-scheme: dark; }
 html, body { background: var(--bg); }
 body { margin: 0; color: var(--fg); font: 13px/1.6 -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; }
 main { max-width: 1040px; margin: 0 auto; padding: 24px 16px 32px; }
@@ -57,11 +57,11 @@ a { color: inherit; }
 .mid .slit { fill: #9a9a9e; }
 .dimlo .mid .slit { fill: #8a8a8e; }
 .held .face { stroke: var(--lit); stroke-width: 3; }
-.latched .face { stroke: #00c8e8; stroke-width: 3; }
+.latched .face { stroke: #f2420c; stroke-width: 3; }
 .start { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 12px;
          background: rgba(0, 0, 0, .5); border-radius: 4% / 6%; }
 .start[hidden] { display: none; }
-.start button { font: inherit; font-size: 18px; padding: 12px 28px; background: #fff; color: #000; border: 0; cursor: pointer; }
+.start button { font: inherit; font-size: 18px; padding: 12px 28px; background: #f2420c; color: #000; border: 0; cursor: pointer; }
 .start button:disabled { opacity: .4; cursor: progress; }
 .start p { margin: 0; max-width: 32em; text-align: center; color: #fff; }
 .keys, footer { margin: 16px 0 0; color: var(--dim); text-align: center; }
@@ -93,16 +93,16 @@ footer small { font-size: 11px; opacity: .8; }
 </head>
 <body>
 <main>
-<nav id="mashina-langs"></nav>
+<nav id="mashina-langs"></nav><nav class="sampler-links" aria-label="Sampler pages"><a href="https://mishamashinamm.github.io/mashina-sampler/">Home</a> · <a href="https://mishamashinamm.github.io/mashina-sampler/webapp/installer/">Installer</a> · <a href="https://mishamashinamm.github.io/mashina-sampler/web-library/">Web Library</a> · <a href="https://mishamashinamm.github.io/mashina-sampler/manual/">Manual</a></nav>
 <div class="mashina-site-header"><a class="mashina-brand" href="https://github.com/MishaMashinaMM/@PRODUCT_REPO@"><strong>@PRODUCT_NAME@</strong><span>@PRODUCT_TAGLINE@</span></a></div>
-<p id="emulator-build-label" style="margin:4px 0 12px;text-align:center;font:600 12px ui-monospace,monospace;color:#27272a">Build: @VERSION@@PREVIEW@</p>
+<p id="emulator-build-label" style="margin:4px 0 12px;text-align:center;font:600 12px ui-monospace,monospace;color:var(--dim)">Build: @VERSION@@PREVIEW@</p>
 <div class="keys" id="backup-controls">
   <div class="emu-flash-controls">
     <button id="flash-export" type="button">Export emulator data (.json)</button>
     <label>Import emulator data (.json) <input id="flash-import" type="file" accept=".json,application/json"></label>
     <button id="flash-restore" type="button" disabled>Restore permanently</button>
   </div>
-  <p id="flash-status" role="status">Export includes all saved USER/LIBRARY presets, projects, settings and RESTORE LAST data. Select a JSON and choose Switch on for a temporary isolated session, or Restore permanently to replace browser saves after confirmation.</p>
+  <p id="flash-status" role="status">Export includes the emulator’s saved kits, sample bank, current performance and settings. Emulator backups are not physical FM1 Library backups. Select a JSON and choose Switch on for a temporary isolated session, or Restore permanently to replace browser saves after confirmation.</p>
   <details>
     <summary>Import an older device backup instead</summary>
     <label><span data-ml="backup">Device backup (.json):</span> <input id="backup-file" type="file" accept=".json,application/json"></label>
@@ -131,7 +131,7 @@ footer small { font-size: 11px; opacity: .8; }
   <p id="ble-state">OFF</p>
   <div class="controls">
     <label>Channel <input id="ble-ch" type="number" min="1" max="16" value="1"></label>
-    <label>Note / CC / PC <input id="ble-data" type="number" min="0" max="127" value="60"></label>
+    <label>Note / CC / PC <input id="ble-data" type="number" min="0" max="127" value="36"></label>
     <label>Velocity / value <input id="ble-value" type="number" min="0" max="127" value="100"></label>
     <button id="ble-note-on" disabled>Note On</button><button id="ble-note-off" disabled>Note Off</button>
     <button id="ble-cc" disabled>Send CC</button><button id="ble-pc" disabled>Send PC</button>
@@ -143,7 +143,7 @@ footer small { font-size: 11px; opacity: .8; }
   <summary data-ml="midi">MIDI test input (channels 1–16, no external keyboard required)</summary>
   <div class="controls">
     <label><span data-ml="channel">Channel</span> <input id="midi-test-channel" type="number" min="1" max="16" value="1"></label>
-    <label><span data-ml="note">Note</span> <input id="midi-test-note" type="number" min="0" max="127" value="60"></label>
+    <label><span data-ml="note">Note</span> <input id="midi-test-note" type="number" min="0" max="127" value="36"></label>
     <label><span data-ml="velocity">Velocity</span> <input id="midi-test-velocity" type="number" min="1" max="127" value="100"></label>
     <button id="midi-test-on" type="button" disabled data-ml="noteOn">Note On</button>
     <button id="midi-test-off" type="button" disabled data-ml="noteOff">Note Off</button>
@@ -152,14 +152,14 @@ footer small { font-size: 11px; opacity: .8; }
   </div>
   <div class="controls">
     <label><span data-ml="channel">Channel</span> <input id="midi-test-channel-2" type="number" min="1" max="16" value="2"></label>
-    <label><span data-ml="note">Note</span> <input id="midi-test-note-2" type="number" min="0" max="127" value="60"></label>
+    <label><span data-ml="note">Note</span> <input id="midi-test-note-2" type="number" min="0" max="127" value="36"></label>
     <label><span data-ml="velocity">Velocity</span> <input id="midi-test-velocity-2" type="number" min="1" max="127" value="100"></label>
     <button id="midi-test-on-2" type="button" disabled data-ml="noteOn">Note On</button>
     <button id="midi-test-off-2" type="button" disabled data-ml="noteOff">Note Off</button>
   </div>
   <div class="controls">
     <label><span data-ml="channel">Channel</span> <input id="midi-test-channel-3" type="number" min="1" max="16" value="3"></label>
-    <label><span data-ml="note">Note</span> <input id="midi-test-note-3" type="number" min="0" max="127" value="60"></label>
+    <label><span data-ml="note">Note</span> <input id="midi-test-note-3" type="number" min="0" max="127" value="36"></label>
     <label><span data-ml="velocity">Velocity</span> <input id="midi-test-velocity-3" type="number" min="1" max="127" value="100"></label>
     <button id="midi-test-on-3" type="button" disabled data-ml="noteOn">Note On</button>
     <button id="midi-test-off-3" type="button" disabled data-ml="noteOff">Note Off</button>
@@ -174,9 +174,9 @@ footer small { font-size: 11px; opacity: .8; }
     <label><span data-ml="pcNum">Program Change (0–127)</span> <input id="midi-test-pc" type="number" min="0" max="127" value="127"></label>
     <button id="midi-test-send-pc" type="button" disabled data-ml="sendPC">Send PC</button>
   </div>
-  <p data-ml="pcHint">Use the panel SAVE and REC pages for kit and project recall.</p>
-  <div class="pads" id="midi-test-pads" aria-label="Selected track drum MIDI assignments"></div>
-  <p id="midi-test-pad-status" data-ml="drums">Select a DRUM-X or DRUM-LAB track to use its MIDI note assignments. Set Channel to that track's RX channel. All Notes Off sends CC123 on every channel.</p>
+  <p data-ml="pcHint">Use the panel SAVE page for kit recall; REC opens CC macros.</p>
+  <div class="pads" id="midi-test-pads" aria-label="Selected group pad MIDI assignments"></div>
+  <p id="midi-test-pad-status" data-ml="drums">G1 defaults to MIDI channel 1 and G2 to channel 2; both use notes 36–51. All Notes Off sends CC123 on every channel.</p>
 </details>
 <p class="keys">
   <span><kbd>Z</kbd>–<kbd>'</kbd> <kbd>Q</kbd>–<kbd>O</kbd> keys</span>
@@ -263,7 +263,7 @@ flashRestore.addEventListener("click",()=>{
     flashStatus.textContent="Remove the older device backup selection before restoring emulator data.";
     return;
   }
-  if(!window.confirm("REPLACE this browser's saved @PRODUCT_NAME@ emulator presets, projects, settings and RESTORE LAST data with this JSON? This cannot be undone without an earlier export. The JSON file itself will not change."))return;
+  if(!window.confirm("REPLACE this browser's saved @PRODUCT_NAME@ emulator kits, samples, performance and settings with this JSON? This cannot be undone without an earlier export. The JSON file itself will not change."))return;
   try{
     const count=restorePersistentEmulatorFlash(localStorage,STORE,checkedImport);
     flashImport.value="";
@@ -348,7 +348,7 @@ function build(name) {
   const button = ([x, y, w, h], n, sub) => {
     const g = el("g", {});
     el("rect", { x, y, width: w, height: h, rx: 8, fill: "var(--part)", stroke: "var(--edge)", "stroke-width": 1.5, class: "face btn" }, g);
-    const ink = n === "REC" ? "#00c8e8" : undefined;
+    const ink = n === "REC" ? "#f2420c" : undefined;
     if (sub) { label(g, x + w / 2, y + h / 2 - 2, n, 10.8, SANS, ink); label(g, x + w / 2, y + h / 2 + 11, sub, 9.9); }
     else label(g, x + w / 2, y + h / 2 + 4.5, n, 12.6, SANS, ink);
     buttons.push({ g, bit: B[n], name: sub ? `${n} / ${sub}` : n });
@@ -683,7 +683,7 @@ for (let lane = 0; lane < 12; lane++) {
   pad.disabled = true;
   pad.className = "midi-test-pad";
   pad.textContent = `${String(lane + 1).padStart(2, "0")} · —`;
-  pad.title = "Select a drum track";
+  pad.title = "Select G1 or G2";
   pad.dataset.note = "255";
   pad.addEventListener("click", () => {
     const note = Number(pad.dataset.note);
@@ -695,13 +695,13 @@ for (let lane = 0; lane < 12; lane++) {
 function midiTestPadMap(map) {
   const active = map.notes.some(n => n <= 127);
   document.getElementById("midi-test-pad-status").textContent = active
-    ? `Track ${map.track + 1} drum pad notes (live assignments). Set Channel to this track's RX channel.`
-    : `Track ${map.track + 1} is not a drum engine. Select DRUM-X or DRUM-LAB to audition pads.`;
+    ? `G${map.track + 1} pad notes (live assignments). Set Channel to this group's RX channel.`
+    : `G${map.track + 1} has no available pad notes. Check its assignments on the FM1 panel.`;
   testPads.forEach((pad, i) => {
     const note = map.notes[i];
     pad.dataset.note = String(note);
     pad.textContent = `${String(i + 1).padStart(2, "0")} · ${note <= 127 ? note : "—"}`;
-    pad.title = note <= 127 ? `Pad ${i + 1}, MIDI note ${note}` : "Select a drum track";
+    pad.title = note <= 127 ? `Pad ${i + 1}, MIDI note ${note}` : "Select G1 or G2";
     pad.disabled = !node || note > 127;
   });
 }
@@ -818,3 +818,4 @@ document.addEventListener("visibilitychange", () => send({ type: "visible", on: 
 </script>
 </body>
 </html>
+

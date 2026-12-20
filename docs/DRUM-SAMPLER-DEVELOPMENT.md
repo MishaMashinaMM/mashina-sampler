@@ -1,6 +1,6 @@
-# MASHINA DRUM SAMPLER — experimental branch
+# MASHINA DRUM SAMPLER — development history
 
-This branch starts from the hardware-tested MASHINA SEQUENCER v1.0 main at 8e7e5211583f97daeba2f8a7ffbe0a856bde5532. It must not deploy to main or the existing SEQUENCER website. Do not install this checkpoint: the installer, Web Library, emulator and portable bank/kit formats must be adapted and validated first.
+The original development branch started from the hardware-tested MASHINA SEQUENCER v1.0 main at 8e7e5211583f97daeba2f8a7ffbe0a856bde5532. The tested checkpoint e2fd9e6e9efc0f9a6afe31c986d31ec16fbb92a8 was imported into the independent mashina-sampler repository. The stages below describe the historical work, not the current installation instructions. The original SEQUENCER site is unchanged.
 
 ## Stage 1: remove sequence transport and measure
 
@@ -20,7 +20,7 @@ The former 24 pattern/song sectors at 0x59000..0x70FFF join the sample bank afte
 
 ## Stage 2: two groups and 32-slot bank
 
-SMP4: 1024-byte header and 490496 PCM bytes, 32 descriptors. UDK8 kit: two UDG1 groups, each containing 16 independently mapped A/B pads, in the existing 1164-byte USER record; eight USER kits remain. Firmware defaults to separate group receive channels 1 and 2; group MIX/tuning/sends and macro addresses are separate. Both groups are validated before recalling a kit. Current performance format and layout compatibility bumped; old banks and kits cannot be loaded directly. SEL switches groups, REC opens macros. Web bank codec updated; full web UI, emulator, sample browser and pad overview still pending. No installable package yet.
+SMP4: 1024-byte header and 490496 PCM bytes, 32 descriptors. UDK8 kit: two UDG1 groups, each containing 16 independently mapped A/B pads, in a paired USER record (1184 bytes in the final protocol); eight USER kits remain. Firmware defaults to separate group receive channels 1 and 2; group MIX/tuning/sends and macro addresses are separate. Both groups are validated before recalling a kit. Current performance format and layout compatibility bumped; old banks and kits cannot be loaded directly. SEL switches groups, REC opens macros. Web bank codec updated; full web UI, emulator, sample browser and pad overview still pending. No installable package yet.
 
 ## Stage 3: panel navigation
 
@@ -37,7 +37,7 @@ The starter is a deterministic, original 32-sound PCM8 collection at 11.025 kHz,
 
 The Web Library negotiates protocol 7 (2892-byte current performance, 1184-byte paired kit records) and SMP4. Older SEQUENCER files are deliberately incompatible. A complete sampler backup contains eight saved USER kits, current performance including CC macros, and the full shared sample bank. Restore is verified but not globally atomic; current performance is restored to RAM and must be persisted with SAVE ALL. USB import uses a FAT32 root folder named MASHINA-DRUM-SAMPLER, containing one or more freely named .SMP files.
 
-The branch-only web workflow builds the same 60-voice DSP as the device, checks all 32 starter slots, tests browser transfers and complete backup/restore against WASM, and emits isolated preview artifacts if tests pass. The physical installer remains disabled until package identity, flash guards and physical tests are complete.
+The original branch-only web workflow built the same 60-voice DSP as the device, checks all 32 starter slots, tests browser transfers and complete backup/restore against WASM, and emits isolated preview artifacts if tests pass. At that stage the physical installer was not yet published.
 
 
 ## Stage 6: first destructive hardware-test installer
@@ -45,3 +45,4 @@ The branch-only web workflow builds the same 60-voice DSP as the device, checks 
 FM-1_920, v0.1. The package contains the exact tested 60-voice renderer, SMP4 factory bank and a dedicated clean-install loader. Every completed installation, including reinstalling the identical build, invalidates both sampler layout markers (0xD6000/0xD7000) and the two global settings sectors (0xFC000/0xFD000) after full package CRC/chip-key checks. The first boot then initializes the owned kit/current-performance sectors and seeds USER 001. No migration or preservation mode. Unreferenced bytes outside the active bank need not be physically erased; they are not restored or addressable as old samples. The protected flash head/key and non-owned storage remain outside the reset allowlist.
 
 CI gates the standalone installer on linked firmware checks, native storage and destructive-loader simulations, plus the actual WASM wire/backup tests. The archive includes an English hardware-test manual and matching Web Library; no publication to the SEQUENCER site. Hardware polyphony, Bluetooth and USB operation must still be verified physically.
+

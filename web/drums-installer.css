@@ -163,3 +163,4 @@ input[type=range] { min-width:0; }
 .jiant-editor .strip .rec.on { color:var(--jiant-mag); }
 
 .jiant-installer #release-stamp{color:var(--orange);font:600 12px/1.5 var(--jiant-mono);letter-spacing:.04em}.jiant-installer #ack-label{display:flex;gap:8px;align-items:flex-start}.jiant-installer #ack{margin-top:5px;flex:none}.jiant-installer .jiant-notice h2{color:var(--orange);font-size:15px;margin:0 0 8px}.jiant-installer #log{max-height:220px;overflow:auto}.jiant-installer #install{min-width:180px;min-height:48px;padding:14px 24px}.jiant-installer #version{display:block;width:100%;min-height:44px;margin:8px 0}.jiant-installer #progress{width:100%}.jiant-installer [hidden]{display:none!important}
+

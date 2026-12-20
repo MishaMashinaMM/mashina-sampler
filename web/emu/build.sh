@@ -56,7 +56,7 @@ PRODUCT_TAGLINE="FM1 PERFORMANCE FW"
 if [ "${FELUCCA_UNIFIED_DRUMS:-0}" = 1 ]; then
     SEL_LABEL=SEL
     PRODUCT_NAME="MASHINA DRUM SAMPLER"
-    PRODUCT_REPO=mashina-sequencer
+    PRODUCT_REPO=mashina-sampler
     PRODUCT_TAGLINE="FM1 DRUM SAMPLER"
 fi
 sed -e "s/@SEL_LABEL@/$SEL_LABEL/g" -e "s/@VERSION@/$VERSION/g" -e "s/@PREVIEW@/$PREVIEW/g" -e "s/@LIBRARY_SLOTS@/$LIBRARY_SLOTS/g" \
@@ -78,3 +78,4 @@ if [ "${FELUCCA_UNIFIED_DRUMS:-0}" = 1 ]; then
 fi
 cp web/emu/fonts/DotGothic16-subset.woff web/emu/fonts/OFL.txt build/emu/fonts/
 echo "emu: build/emu ($(wc -c < build/emu/felucca.wasm | tr -d ' ') B wasm, $VERSION)"
+
