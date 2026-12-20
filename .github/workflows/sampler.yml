@@ -124,6 +124,11 @@ jobs:
           python3 -m pip install Pillow==12.3.0 numpy==2.3.5 fonttools==4.61.1 Markdown==3.9
           python3 -c "import sys;sys.path.insert(0,'tools');import build;build.generate()"
           sh tools/fetch_ble_experiment.sh
+      - name: Validate shared display palette and font rendering
+        run: |
+          python3 tools/gen_ui_palettes.py --report
+          cc -O1 -w -Ibuild/gen -Ifirmware/src -o /tmp/theme-test tests/theme_test.c -lm
+          /tmp/theme-test
       - name: Build 60-voice sampler emulator
         env:
           MASHINA_EMU_REFS: '1'

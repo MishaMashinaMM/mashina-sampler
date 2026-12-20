@@ -13,6 +13,7 @@
 - Adaptive ceiling of 60 sounding sample layers plus four fade slots. Native tests reached 60 dry, 48 with distortion, 40 with distortion and all sends. **Not a physical real-time polyphony guarantee.**
 - Dedicated Web Library manages saved kits, samples, current performance and complete musical backups.
 - No patterns, songs or internal sequencer.
+- Shared red-orange accent (`#F2420C`) across the firmware display, Web Emulator, Web Installer and Web Library.
 
 ## Install v0.1
 **Destructive flashing only.** Every install replaces the sample bank and resets kits, current performance, CC macros and global settings (including Bluetooth pairings). Back up using the Web Library matching your installed firmware. No compatibility or migration. Rebooting normally does not equal reflashing.

@@ -64,8 +64,8 @@ int main(int argc, char **argv)
         assert(palette_from_stored(v) == (v < 20u ? migrated[v] : v >= 64u && v <= 74u ? v - 64u : 0u));
     }
     assert(sizeof(UI_JIANT_COLORS) == 5u * sizeof(uint16_t));
-    assert(UI_JIANT_COLORS.bg == 0x0000 && UI_JIANT_COLORS.surf == 0x3186 &&
-           UI_JIANT_COLORS.text == 0xffdf && UI_JIANT_COLORS.theme == 0xbdd7 && UI_JIANT_COLORS.accent == 0xffdf);
+    assert(UI_JIANT_COLORS.bg == 0x0000 && UI_JIANT_COLORS.surf == 0x18c3 &&
+           UI_JIANT_COLORS.text == 0xffdf && UI_JIANT_COLORS.theme == 0xbdd7 && UI_JIANT_COLORS.accent == 0xf201);
     static const uint16_t knobs[4] = {0xffdf, 0xffdf, 0xffdf, 0xffdf};
     assert(!memcmp(knobs, UI_JIANT_KNOBS, sizeof knobs) && UI_JIANT_RAISE_PCT == 0);
     ux.style = ST_FLAT;
@@ -89,11 +89,12 @@ int main(int argc, char **argv)
         }
         if (min < worst) worst = min;
         printf("%-7s text %.1f:1, labels %.1f:1, values %.1f:1, selection %.1f:1\n", UI_PALETTES[p].name,
-               contrast(T_TEXT, T_BG), contrast(T_MID, T_BG), contrast(T_THEME, T_BG), contrast(T_INK, T_SEL));
+               contrast(T_TEXT, T_BG), contrast(T_MID, T_BG), contrast(T_VALUE, T_BG), contrast(T_INK, T_SEL));
         assert(!ux.light);                         /* PAPER is the light one */
         assert(T_REC == 0xffdf && T_SEL == 0xffdf && T_K(0) == 0xffdf);
-        /* Only neutral channel values may be emitted by the permanent Jiant palette. */
-        for (unsigned i = 0; i < 16; i++) assert(neutral(tok[i]));
+        /* The sampler's accent/value token is the only non-neutral palette color. */
+        assert(T_VALUE == T_ACCENT && T_VALUE == 0xf201);
+        for (unsigned i = 0; i < 16; i++) if (i != 4) assert(neutral(tok[i]));
         /* the blend: transparent, solid and an edge between the two, on two backgrounds */
         for (unsigned b = 0; b < 2; b++) {
             uint16_t under = b ? T_SEL : T_BG, ink = b ? T_INK : T_THEME;
@@ -173,6 +174,6 @@ int main(int argc, char **argv)
         }
         fclose(f);
     }
-    printf("JIANT: 11 historical identities, exact colors/knobs/text ramp, contrast (worst margin x%.2f), blending, ramp cache, font metrics and ellipsis passed.\n", worst);
+    printf("SAMPLER: 11 historical identities, exact colors/knobs/text ramp, contrast (worst margin x%.2f), blending, ramp cache, font metrics and ellipsis passed.\n", worst);
     return 0;
 }

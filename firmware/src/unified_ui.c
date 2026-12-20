@@ -436,7 +436,7 @@ static void udg_activity_draw(uint32_t rows)
 /* Shared GLO meter palette: accent signal, white readout, visible track. */
 #define UDG_METER_BG RGB(52,52,52)
 #define UDG_METER_FG T_VALUE
-#define UDG_CARD_BG RGB(30,30,30)
+#define UDG_CARD_BG UI_JIANT_COLORS.surf
 static void udg_round(uint32_t x,uint32_t y,uint32_t w,uint32_t h,uint16_t color)
 {
     /* Four-pixel stepped radius, identical on LCD and web framebuffer. */
@@ -880,7 +880,7 @@ static const char *ud_ui_value(char *b,uint32_t field,int32_t v)
  * as MASHINA's ui_lzsave.c. No legacy melodic storage is invoked. */
 static void ud_sv_num(char *b,uint32_t ref){b[0]='0';b[1]='0'+ref/10;b[2]='0'+ref%10;b[3]=0;}
 static void ud_sv_card(uint32_t k,const char *label,const char *value,int active,int full){
-    uint32_t x=2+k*60;uint16_t bg=RGB(30,30,30);
+    uint32_t x=2+k*60;uint16_t bg=UDG_CARD_BG;
     uint32_t sig=ud_text_sig(value,ud_text_sig(label,2166136261u))^(uint32_t)active;
     if(!ud_changed(&ud_save_cache[1+k],sig,full))return;
     cv_begin(56,40,bg);
@@ -933,7 +933,7 @@ static void ud_ui_save_draw(int force){
         for(uint32_t k=0;k<4;++k){
             int active=ud_ui_save_action==k+1;
             if(!ud_changed(&ud_save_cache[5+k],active,full))continue;
-            uint16_t bg=active?RGB(49,31,25):RGB(30,30,30);
+            uint16_t bg=active?RGB(25,14,9):UDG_CARD_BG;
             cv_begin(232,31,bg);b[0]='K';b[1]='1'+k;b[2]=0;cv_text(4,8,&AF_X,b,T_VALUE);
             cv_clip_text(26,6,&AF_M,tools[k],T_TEXT,bg,120);
             cv_text_r(228,8,&AF_X,hint[k],T_MID,bg);cv_blit(4,34+k*38);
@@ -997,7 +997,7 @@ static void ud_ui_pad_header(int full){
             int enabled=kit->pad[p].enabled&&kit->pad[p].layer[l].enabled;
             uint16_t bg=l==ud_ui_layer?(p==ud_ui_pad?T_VALUE:enabled?RGB(82,82,82):T_BG):T_BG;
             cv_rect(x,y,13,14,enabled?T_TEXT:T_BG);cv_rect(x+1,y+1,11,12,bg);
-            cv_text_in(x+1,y+3-AF_X_CAP_Y,11,&AF_X,l?"B":"A",enabled&&l==ud_ui_layer?T_TEXT:RGB(112,112,112),bg);
+            cv_text_in(x+1,y+3-AF_X_CAP_Y,11,&AF_X,l?"B":"A",bg==T_VALUE?T_INK:enabled&&l==ud_ui_layer?T_TEXT:RGB(112,112,112),bg);
         }
     }
     /* Header title, number row and A/B rows are independently cached. */

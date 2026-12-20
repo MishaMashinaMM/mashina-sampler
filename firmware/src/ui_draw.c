@@ -2585,8 +2585,9 @@ static void draw_cc_macro_cell(uint32_t i, uint32_t row, uint32_t col)
     static const int16_t x[8] = {4, 27, 50, 112, 146, 194, 220, 240};
     const uint8_t *r = cm_rows[i];
     uint32_t ti = r[1] >> 4, id = r[3], engine = r[2];
-    uint16_t bg = i == cm_pick && i < cm_count ? T_VALUE : (row & 1u ? RGB(23,23,23) : RGB(36,36,36));
-    uint16_t ink = col < 3u ? T_TEXT : i == cm_pick ? T_INK : T_VALUE;
+    int picked = i == cm_pick && i < cm_count;
+    uint16_t bg = picked ? T_VALUE : (row & 1u ? RGB(16,16,16) : UI_JIANT_COLORS.surf);
+    uint16_t ink = picked ? T_INK : col < 3u ? T_TEXT : T_VALUE;
     char b[16];
     const char *value = b;
     b[0] = 0;
