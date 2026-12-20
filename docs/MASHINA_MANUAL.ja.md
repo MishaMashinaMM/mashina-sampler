@@ -1,10 +1,10 @@
 # MASHINA DRUM SAMPLER — ユーザーマニュアル
-v0.1 · FM-1_920 · 初回実機テスト版。
+v0.1 · FM-1_920 · USB 完全バックアップ復元の実機確認済み。
 
 ## 1. インストール
 **同じバージョンの再インストールも含め、書き込みは毎回破壊的です。** サンプルバンク、8 キット、現在の演奏設定、CC マクロ、Bluetooth ペアリングを含む全体設定が初期化されます。現在のファームウェアに対応する Web Library で必要なデータを保存してください。移行や後方互換性はありません。
 
-Chrome または Edge で HTTPS（ダウンロード版は localhost）から Web Installer を開きます。FM1 は USB データケーブルで 1 台だけ接続し、他の MIDI アプリを終了、MIDI/SysEx を許可、警告に同意して Install を押します。電源と USB を切らないでください。中断時は同じパッケージで再開し、別ファームウェアのローダーなら元のパッケージを先に完了させます。機器 ID は FM-1_920。USER 001 に 32 音色、002～008 は空です。通常の再起動では保存データは消えません。
+Chrome または Edge で HTTPS（ダウンロード版は localhost）から Web Installer を開きます。FM1 は USB データケーブルで 1 台だけ接続し、他の MIDI アプリを終了、MIDI/SysEx を許可、警告に同意して Install を押します。電源と USB を切らないでください。中断時は同じパッケージで再開し、別ファームウェアのローダーなら元のパッケージを先に完了させます。機器 ID は FM-1_920。USER 001 に 32 音色、002～008 は空です。通常の再起動では保存データは消えません。書き込み前に完全 JSON バックアップを保存して .MSB を出力してください（第7節）。書き込み後は USB から MSB をロードし、必要に応じて Bluetooth の再ペアリングやシステム設定を行います。
 
 ## 2. グループと操作
 G1 と G2 は各 16 パッド、各パッドに独立した A/B レイヤーを持ち、32 サンプルを共有します。初期キットは 1 パッド 1 レイヤー、G1 は MIDI CH1、G2 は CH2、両方ともノート 36～51。USB/TRS MIDI または最大 2 台の Bluetooth MIDI コントローラーを使用できます。GLO → MIXER で受信チャンネルを変更。同じチャンネルと同じノートを設定すると両グループを同時発音できます。キットは両グループの割り当てを保存します。
@@ -18,7 +18,7 @@ G1 と G2 は各 16 パッド、各パッドに独立した A/B レイヤーを�
 | ENV | PAD MAP、MIX、VELOCITY、PERFORMANCE。SELECT でページ、K1～K4 で編集。 |
 | EDIT / FX / ARP | サンプル編集、エフェクト、ヒューマナイズ、交互発音、レイヤーバンク。 |
 | GLO | ミキサー、調律、センド、EQ、システム、Bluetooth、USB。 |
-| REC | CC マクロ（SAVE 画面以外）。 |
+| REC | CC マクロ画面を開く／閉じる（SAVE 画面以外）。 |
 | SAVE | USER キットと SAVE ALL / LOAD ALL。 |
 | HOME / GLO + OCT− | システムメニュー / 全発音停止。 |
 
@@ -44,7 +44,7 @@ Chrome/Edge と USB MIDI/SysEx を使用。Android Chrome は USB ホスト/OTG 
 ## 7. USB メモリー
 FAT32 のルートに `MASHINA-DRUM-SAMPLER` フォルダーを作り、任意名の SMP4 .SMP を入れます。外部電源対応の OTG アダプターを使用。GLO → USB STORAGE → OCT+ でホストモード、画面に従い選択・ロード。OCT− で終了。ホストモード中は PC に接続しないでください。旧 SMP3 と SEQUENCER バックアップは非互換です。
 
-完全なセットを USB から復元するには、Web Library の BACKUP で完全バックアップを読み取るか、DRUM SAMPLER の既存 JSON を開き、**Export USB Backup (.MSB)** を選択します。.SMP と同じフォルダーに .MSB をコピー。GLO → USB STORAGE → OCT+ で PRESET を使って MSB を選び、OCT+ で確認します。SMP はサンプルのみ、MSB は 8 キット、サンプル、現在の演奏設定、CC マクロを置き換えます。外部 MIDI を停止し、キーを離してください。BACKUP VERIFIED まで待ちます。書き込み前にファイル全体を検証し、SAVE ALL を自動実行するため再起動不要です。Bluetooth ペアリングやシステム設定は変わりません。途中で電源や USB を抜くと復元が不完全になる場合があります。
+完全なセットを USB から復元するには、Web Library の BACKUP で完全バックアップを読み取るか、DRUM SAMPLER の既存 JSON を開き、**Export USB Backup (.MSB)** を選択します。FAT32 のルートにある `MASHINA-DRUM-SAMPLER` フォルダーへ .MSB をコピーします。.SMP は不要です。JSON は別に保管してください。異なる名前の MSB を複数保存し、演奏の合間にセット全体を切り替えられます。GLO → USB STORAGE → OCT+ で PRESET を使って MSB を選び、OCT+ で確認します。SMP はサンプルのみ、MSB は 8 キット、サンプル、現在の演奏設定、CC マクロを置き換えます。外部 MIDI を停止し、キーを離してください。BACKUP VERIFIED まで待ちます。書き込み前にファイル全体を検証し、SAVE ALL を自動実行するため再起動不要です。Bluetooth ペアリングやシステム設定は変わりません。途中で電源や USB を抜くと復元が不完全になる場合があります。
 
 ## 8. 同時発音とエミュレーター
 最大 60 レイヤー音＋4 フェード音の適応制御。2 レイヤーの打音は 2 音を使う場合があります。ネイティブテストはドライ 60、歪み 48、歪み＋全センド 40。実機の測定値ではありません。2 コア/320 MHz、Bluetooth 有効で両コントローラー、CC、重なる長い音、FX、ノート解除、保存をテストしてください。Web Emulator は Switch on で起動し WASM、模擬フラッシュと Bluetooth を使用します。エミュレーターのバックアップは実機用 Library バックアップとは別です。

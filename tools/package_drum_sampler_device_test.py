@@ -43,10 +43,15 @@ assert.equal(p.flashSize,0x93000);assert.equal(p.app.size,0x54A90);assert.equal(
 assert.ok(p.entries.some(e=>e.name==='ota.bin'));assert.equal(logicalImage(raw).length,raw.length-20);
 console.log('PASS: DRUM SAMPLER FWSC identity, layout and OTA entry');
 """],cwd=out,check=True)
-(out/"READ-ME-FIRST.txt").write_text("""MASHINA DRUM SAMPLER v0.1 — first hardware test, not a validated release.
+(out/"READ-ME-FIRST.txt").write_text("""MASHINA DRUM SAMPLER v0.1 — complete USB backup restore tested on FM1.
 DESTRUCTIVE: Every install resets the sample bank, kits, current performance,
 macros and settings. Back up using the matching Web Library BEFORE flashing.
-There is no migration. Keep your original backup and recovery firmware.
+There is no migration. Keep your original JSON backup and recovery firmware.
+Before flashing, export an MSB on BACKUP and copy it to MASHINA-DRUM-SAMPLER
+in the FAT32 USB stick root. After flashing, connect via powered OTG and use
+GLO > USB STORAGE > OCT+, select MSB with PRESET and press OCT+ twice to
+confirm. Wait for BACKUP VERIFIED; no reboot or SAVE ALL needed. Pairings
+and system preferences are not restored. Keep USB and power connected.
 Extract the entire archive. Run py -m http.server 8000 in the extracted folder.
 Open http://localhost:8000 in Chrome or Edge. Connect exactly one FM1, allow
 SysEx, acknowledge the warning and install. Do not disconnect USB or power.

@@ -22,7 +22,16 @@ Open the [Web Installer](https://mishamashinamm.github.io/mashina-sampler/webapp
 
 For an offline install, download the latest successful **mashina-drum-sampler-web-installer** Actions artifact, extract everything, run `py -m http.server 8000`, then open http://localhost:8000. The archive includes the corresponding Web Library, emulator and manuals.
 
-This is the initial hardware-test edition; real-device Bluetooth, USB and timing tests remain necessary before relying on it live.
+**Hardware-confirmed:** the complete backup → destructive firmware update → USB .MSB restore workflow was successfully tested on an FM1 on 20 December 2026. Real-time polyphony, Bluetooth stability and USB-stick compatibility can vary with the setup.
+
+## USB complete backup and offline setup switching
+
+1. In Web Library → BACKUP, read and save a complete backup (JSON), then choose **Export USB Backup (.MSB)**.
+2. Copy the MSB to `MASHINA-DRUM-SAMPLER` in the root of a FAT32 USB stick. Keep the original JSON separately.
+3. After flashing, or between performances, connect the stick through a compatible powered OTG adapter. On FM1 open GLO → USB STORAGE, press OCT+, select the MSB with PRESET, press OCT+ to load and again to confirm.
+4. Wait for **BACKUP VERIFIED**. All eight kits, current performance, CC macros and the sample bank are restored and saved automatically, without restarting or a separate SAVE ALL.
+
+Multiple distinctly named MSB files can share a stick; each is a complete musical setup. No computer or phone is needed to load them. Stop playing before switching. An SMP file replaces only samples and is not required for MSB restore. Global settings and Bluetooth pairings are not backed up; reconnect/reconfigure them after destructive flashing as needed. Keep power and USB connected during restore; interruption during writes may leave partial state.
 
 ## User manuals
 [English](docs/MASHINA_MANUAL.md) · [Español](docs/MASHINA_MANUAL.es.md) · [日本語](docs/MASHINA_MANUAL.ja.md) · [Русский](docs/MASHINA_MANUAL.ru.md) · [Српски](docs/MASHINA_MANUAL.sr.md) · [हिन्दी](docs/MASHINA_MANUAL.hi.md)

@@ -1,10 +1,10 @@
 # MASHINA DRUM SAMPLER — Manual de usuario
-v0.1 · FM-1_920 · Edición inicial de pruebas en hardware.
+v0.1 · FM-1_920 · Restauración completa por USB verificada en un FM1 real.
 
 ## 1. Instalación
 **Cada instalación es destructiva, incluso al reinstalar la misma versión.** Se restablecen las muestras, los ocho kits, la interpretación actual, las macros CC y los ajustes globales (incluidos los emparejamientos Bluetooth). Guarde una copia con la Web Library correspondiente al firmware instalado. No hay migración ni compatibilidad retroactiva.
 
-Abra Web Installer en Chrome o Edge por HTTPS o localhost. Conecte un único FM1 por USB de datos, cierre otras aplicaciones MIDI, permita MIDI/SysEx, confirme la advertencia y pulse Install. No desconecte USB ni alimentación. Si se interrumpe, reanude con exactamente el mismo paquete; termine primero una actualización interrumpida de otro firmware. La identidad es FM-1_920. USER 001 incluye 32 sonidos iniciales; USER 002–008 están vacíos. Un reinicio normal conserva los datos guardados.
+Abra Web Installer en Chrome o Edge por HTTPS o localhost. Conecte un único FM1 por USB de datos, cierre otras aplicaciones MIDI, permita MIDI/SysEx, confirme la advertencia y pulse Install. No desconecte USB ni alimentación. Si se interrumpe, reanude con exactamente el mismo paquete; termine primero una actualización interrumpida de otro firmware. La identidad es FM-1_920. USER 001 incluye 32 sonidos iniciales; USER 002–008 están vacíos. Un reinicio normal conserva los datos guardados. Antes de instalar, guarde el JSON completo y exporte un .MSB (sección 7). Tras instalar, cargue el MSB desde USB; vuelva a emparejar Bluetooth y a configurar las preferencias del sistema si es necesario.
 
 ## 2. Grupos y controles
 G1 y G2 tienen 16 pads cada uno, con capas A/B independientes y 32 muestras compartidas. El kit inicial usa una capa por pad, CH1 para G1 y CH2 para G2, notas MIDI 36–51 en ambos. Conecte MIDI USB, TRS o hasta dos controladores Bluetooth. Ajuste el canal en GLO → MIXER. Ambos grupos pueden compartir canal; las notas coincidentes activan ambos. Cada kit guarda las asignaciones de los dos grupos.
@@ -18,7 +18,7 @@ G1 y G2 tienen 16 pads cada uno, con capas A/B independientes y 32 muestras comp
 | ENV | PAD MAP, MIX, VELOCITY, PERFORMANCE; SELECT cambia página, K1–K4 editan valores. |
 | EDIT / FX / ARP | Edita muestra, efectos, humanización, alternancia y bancos de capas. |
 | GLO | Mezcla, afinación, envíos, EQ, sistema, Bluetooth y USB. |
-| REC | Macros CC (fuera de SAVE). |
+| REC | Abre/cierra las macros CC (fuera de SAVE). |
 | SAVE | Kits USER y SAVE ALL / LOAD ALL. |
 | HOME / GLO + OCT− | Menú del sistema / todas las notas apagadas. |
 
@@ -44,7 +44,7 @@ Use Chrome/Edge y USB MIDI/SysEx. Android Chrome necesita host USB/OTG; mantenga
 ## 7. Memoria USB
 En una memoria FAT32 coloque uno o varios archivos .SMP SMP4 de nombre libre en la carpeta raíz `MASHINA-DRUM-SAMPLER`. Use un adaptador OTG compatible con alimentación externa. GLO → USB STORAGE, OCT+ para modo host; siga la pantalla para elegir/cargar. OCT− sale. Nunca conecte un ordenador en modo host. SMP3 y copias SEQUENCER son incompatibles.
 
-Para restaurar todo, en BACKUP lea/guarde una copia completa o abra un JSON completo de DRUM SAMPLER y elija **Export USB Backup (.MSB)**. Copie el .MSB junto a los .SMP. En GLO → USB STORAGE, OCT+ y PRESET eligen el archivo MSB; confirme con OCT+. SMP solo reemplaza muestras; MSB restaura los ocho kits, las muestras, la interpretación actual y las macros. Detenga MIDI externo y suelte las teclas. Espere BACKUP VERIFIED: se comprueba el archivo completo antes de escribir y se ejecuta SAVE ALL automáticamente, sin reiniciar. Los ajustes del sistema y emparejamientos Bluetooth no cambian. No desconecte la memoria ni la alimentación; una interrupción durante la escritura puede dejar una restauración parcial.
+Para restaurar todo, en BACKUP lea/guarde una copia completa o abra un JSON completo de DRUM SAMPLER y elija **Export USB Backup (.MSB)**. Copie el .MSB en `MASHINA-DRUM-SAMPLER`, en la raíz FAT32; los archivos .SMP son opcionales. Conserve el JSON por separado. Puede guardar varios MSB con nombres distintos y cambiar de configuración musical completa entre actuaciones. En GLO → USB STORAGE, OCT+ y PRESET eligen el archivo MSB; confirme con OCT+. SMP solo reemplaza muestras; MSB restaura los ocho kits, las muestras, la interpretación actual y las macros. Detenga MIDI externo y suelte las teclas. Espere BACKUP VERIFIED: se comprueba el archivo completo antes de escribir y se ejecuta SAVE ALL automáticamente, sin reiniciar. Los ajustes del sistema y emparejamientos Bluetooth no cambian. No desconecte la memoria ni la alimentación; una interrupción durante la escritura puede dejar una restauración parcial.
 
 ## 8. Polifonía y emulador
 Máximo adaptativo: 60 voces de **capa** más cuatro colas de fundido. Dos capas pueden consumir dos voces por golpe. Pruebas nativas: 60 sin efectos, 48 con distorsión, 40 con distorsión y todos los envíos; no son medidas físicas. Pruebe 2 núcleos/320 MHz con Bluetooth, controladores, CC, efectos, liberación de notas y almacenamiento. En Web Emulator pulse Switch on; WASM y flash/Bluetooth simulados permiten ensayar sin FM1. Las copias del emulador son independientes de las copias físicas. El rendimiento real requiere pruebas.
